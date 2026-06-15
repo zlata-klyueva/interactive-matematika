@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Интерактивное задание: Математическая полянка</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --accent: #6b7cff;
+      --accent-dark: #4d5fe0;
+      --good: #1f9d55;
+      --bad: #d64545;
+      --text: #202338;
+      --muted: #67708a;
+      --soft: #eef1ff;
+      --border: #dfe3f2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #f6f7fb 0%, #eaf0ff 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: min(920px, 100%);
+      background: var(--card);
+      border-radius: 28px;
+      box-shadow: 0 20px 55px rgba(72, 84, 130, 0.18);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    header {
+      background: var(--accent);
+      color: white;
+      padding: 28px 32px;
+    }
+
+    header h1 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.1;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 18px;
+      opacity: 0.95;
+      max-width: 760px;
+    }
+
+    main { padding: 28px 32px 34px; }
+
+    .teacher-note {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 18px;
+      margin-bottom: 22px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .progress-wrap {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+
+    .progress {
+      height: 14px;
+      border-radius: 999px;
+      background: #e7eafa;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .score {
+      font-weight: 700;
+      color: var(--accent-dark);
+      white-space: nowrap;
+    }
+
+    .task-card {
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      background: #fff;
+    }
+
+    .task-number {
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .question {
+      font-size: clamp(24px, 4vw, 36px);
+      font-weight: 800;
+      margin: 0 0 18px;
+      line-height: 1.2;
+    }
+
+    .answers {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 18px;
+      border-radius: 16px;
+      transition: transform 0.15s ease, background 0.15s ease, border 0.15s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+
+    .answer-btn {
+      min-height: 64px;
+      background: #f4f6ff;
+      border: 2px solid var(--border);
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    .answer-btn:hover {
+      background: #ebefff;
+      border-color: var(--accent);
+    }
+
+    .answer-btn.correct {
+      background: #e8f8ef;
+      border-color: var(--good);
+      color: var(--good);
+    }
+
+    .answer-btn.wrong {
+      background: #fdecec;
+      border-color: var(--bad);
+      color: var(--bad);
+    }
+
+    .answer-btn:disabled {
+      cursor: default;
+      transform: none;
+      opacity: 0.9;
+    }
+
+    .feedback {
+      min-height: 34px;
+      font-size: 18px;
+      font-weight: 700;
+      margin: 14px 0 0;
+    }
+
+    .feedback.good { color: var(--good); }
+    .feedback.bad { color: var(--bad); }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+
+    .primary, .secondary {
+      padding: 14px 20px;
+      font-weight: 800;
+    }
+
+    .primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .primary:hover { background: var(--accent-dark); }
+
+    .secondary {
+      background: #eef1ff;
+      color: var(--accent-dark);
+    }
+
+    .result {
+      display: none;
+      border-radius: 24px;
+      background: #f7f8ff;
+      border: 2px solid var(--border);
+      padding: 24px;
+      margin-top: 22px;
+    }
+
+    .result h2 {
+      margin: 0 0 10px;
+      font-size: 30px;
+    }
+
+    .result p {
+      margin: 8px 0;
+      font-size: 18px;
+      line-height: 1.45;
+    }
+
+    .hidden { display: none; }
+
+    footer {
+      padding: 16px 32px 26px;
+      color: var(--muted);
+      font-size: 14px;
+      text-align: center;
+    }
+
+    @media (max-width: 620px) {
+      body { padding: 12px; }
+      header, main, footer { padding-left: 20px; padding-right: 20px; }
+      .answers { grid-template-columns: 1fr; }
+      .progress-wrap { grid-template-columns: 1fr; }
+      .score { justify-self: start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Математическая полянка</h1>
+      <p>Интерактивное задание для начальной школы: выбери правильный ответ и помоги собрать все математические цветы.</p>
+    </header>
+
+    <main>
+      <div class="teacher-note">
+        <strong>Для учителя:</strong> задание можно использовать на этапе закрепления темы "Таблица умножения и деление" в 3 классе. Формат подходит для фронтальной работы на интерактивной доске или индивидуальной работы по ссылке.
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress" aria-label="Прогресс выполнения задания">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="score" id="scoreBox">Баллы: 0 из 8</div>
+      </div>
+
+      <section class="task-card" id="taskCard">
+        <div class="task-number" id="taskNumber">Задание 1 из 8</div>
+        <h2 class="question" id="question">Загрузка задания...</h2>
+        <div class="answers" id="answers"></div>
+        <div class="feedback" id="feedback"></div>
+        <div class="controls">
+          <button class="primary hidden" id="nextBtn">Следующее задание</button>
+          <button class="secondary" id="restartBtn">Начать заново</button>
+        </div>
+      </section>
+
+      <section class="result" id="resultBox">
+        <h2 id="resultTitle">Результат</h2>
+        <p id="resultText"></p>
+        <p id="teacherComment"></p>
+        <div class="controls">
+          <button class="primary" id="restartBtn2">Пройти ещё раз</button>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Интерактивное задание по математике для начальных классов
+    </footer>
+  </div>
+
+  <script>
+    const tasks = [
+      { question: "6 × 4 = ?", correct: 24, options: [20, 22, 24, 26] },
+      { question: "35 : 5 = ?", correct: 7, options: [5, 6, 7, 8] },
+      { question: "8 × 3 = ?", correct: 24, options: [18, 21, 24, 27] },
+      { question: "42 : 6 = ?", correct: 7, options: [6, 7, 8, 9] },
+      { question: "9 × 5 = ?", correct: 45, options: [40, 45, 50, 55] },
+      { question: "56 : 8 = ?", correct: 7, options: [6, 7, 8, 9] },
+      { question: "7 × 6 = ?", correct: 42, options: [36, 40, 42, 48] },
+      { question: "64 : 8 = ?", correct: 8, options: [6, 7, 8, 9] }
+    ];
+
+    let current = 0;
+    let score = 0;
+    let answered = false;
+
+    const taskNumber = document.getElementById("taskNumber");
+    const question = document.getElementById("question");
+    const answers = document.getElementById("answers");
+    const feedback = document.getElementById("feedback");
+    const nextBtn = document.getElementById("nextBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const restartBtn2 = document.getElementById("restartBtn2");
+    const progressBar = document.getElementById("progressBar");
+    const scoreBox = document.getElementById("scoreBox");
+    const taskCard = document.getElementById("taskCard");
+    const resultBox = document.getElementById("resultBox");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultText = document.getElementById("resultText");
+    const teacherComment = document.getElementById("teacherComment");
+
+    function renderTask() {
+      answered = false;
+      const task = tasks[current];
+      taskNumber.textContent = `Задание ${current + 1} из ${tasks.length}`;
+      question.textContent = task.question;
+      answers.innerHTML = "";
+      feedback.textContent = "";
+      feedback.className = "feedback";
+      nextBtn.classList.add("hidden");
+      updateProgress();
+
+      task.options.forEach(option => {
+        const button = document.createElement("button");
+        button.className = "answer-btn";
+        button.textContent = option;
+        button.addEventListener("click", () => checkAnswer(button, option, task.correct));
+        answers.appendChild(button);
+      });
+    }
+
+    function checkAnswer(button, selected, correct) {
+      if (answered) return;
+      answered = true;
+
+      const buttons = document.querySelectorAll(".answer-btn");
+      buttons.forEach(btn => btn.disabled = true);
+
+      if (selected === correct) {
+        score++;
+        button.classList.add("correct");
+        feedback.textContent = "Верно. Цветок найден.";
+        feedback.classList.add("good");
+      } else {
+        button.classList.add("wrong");
+        feedback.textContent = `Пока неверно. Правильный ответ: ${correct}.`;
+        feedback.classList.add("bad");
+        buttons.forEach(btn => {
+          if (Number(btn.textContent) === correct) btn.classList.add("correct");
+        });
+      }
+
+      scoreBox.textContent = `Баллы: ${score} из ${tasks.length}`;
+      nextBtn.textContent = current === tasks.length - 1 ? "Показать результат" : "Следующее задание";
+      nextBtn.classList.remove("hidden");
+    }
+
+    function updateProgress() {
+      const percent = (current / tasks.length) * 100;
+      progressBar.style.width = `${percent}%`;
+      scoreBox.textContent = `Баллы: ${score} из ${tasks.length}`;
+    }
+
+    function showResult() {
+      progressBar.style.width = "100%";
+      taskCard.classList.add("hidden");
+      resultBox.style.display = "block";
+
+      resultTitle.textContent = `Результат: ${score} из ${tasks.length}`;
+
+      if (score === tasks.length) {
+        resultText.textContent = "Отлично. Все задания выполнены без ошибок.";
+        teacherComment.textContent = "Можно предложить ученику задание повышенной сложности: составить 3 своих примера на умножение и деление.";
+      } else if (score >= 5) {
+        resultText.textContent = "Хороший результат. Большая часть примеров решена верно.";
+        teacherComment.textContent = "Рекомендуется повторить примеры, в которых были ошибки, и ещё раз проговорить связь умножения и деления.";
+      } else {
+        resultText.textContent = "Нужно немного потренироваться. Ошибки помогают понять, что стоит повторить.";
+        teacherComment.textContent = "Рекомендуется повторить таблицу умножения на 5, 6, 7 и 8, затем пройти задание ещё раз.";
+      }
+    }
+
+    function restart() {
+      current = 0;
+      score = 0;
+      taskCard.classList.remove("hidden");
+      resultBox.style.display = "none";
+      renderTask();
+    }
+
+    nextBtn.addEventListener("click", () => {
+      if (current < tasks.length - 1) {
+        current++;
+        renderTask();
+      } else {
+        showResult();
+      }
+    });
+
+    restartBtn.addEventListener("click", restart);
+    restartBtn2.addEventListener("click", restart);
+
+    renderTask();
+  </script>
+</body>
+</html>
